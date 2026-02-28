@@ -18,7 +18,7 @@ connections/followers_and_following/
 following.json  
 followers_1.json
 
-5. Open the tool website.
+5. Open the tool website https://thepardeephere.github.io/check-insta-followers/.
 6. Upload both JSON files.
 7. Click **Check Non Followers**.
 
@@ -31,4 +31,5 @@ The tool runs entirely in your browser.
 Your Instagram data:
 - is not uploaded
 - is not stored
+
 - is not sent to any server
