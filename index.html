@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Instagram Non Followers</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+
+<h1>Instagram Non Followers</h1>
+
+<div class="subtitle">
+Upload Instagram export JSON files. Everything runs locally in your browser.
+</div>
+
+<div class="actions">
+<a href="how-to-do.html">
+<button class="secondary">How To Get JSON Files</button>
+</a>
+</div>
+
+</div>
+
+
+<div class="card">
+
+<label>Following JSON</label>
+<input type="file" id="followingFile" accept=".json,application/json">
+
+<label>Followers JSON</label>
+<input type="file" id="followersFile" accept=".json,application/json">
+
+<button class="primary" onclick="processFiles()">Check Non Followers</button>
+
+</div>
+
+
+<div id="resultsSection" style="display:none">
+
+<div class="result-header">
+<h2>Not Following Back</h2>
+<div id="countBadge" class="count-badge"></div>
+</div>
+
+
+<table id="resultTable">
+
+<thead>
+<tr>
+<th>Username</th>
+<th>Profile</th>
+</tr>
+</thead>
+
+<tbody></tbody>
+
+</table>
+
+
+<div class="pagination">
+<button class="secondary" onclick="prevPage()">Prev</button>
+<span id="pageInfo"></span>
+<button class="secondary" onclick="nextPage()">Next</button>
+</div>
+
+</div>
+
+</div>
+
+
+<script>
+
+let results=[]
+let currentPage=1
+const rowsPerPage=10
+
+
+function validateJSON(file){
+
+if(!file) return false
+
+const name=file.name.toLowerCase()
+
+if(!name.endsWith(".json")){
+alert("Only .json files are allowed")
+return false
+}
+
+if(file.type && file.type !== "application/json"){
+alert("Invalid file type. Please upload JSON file")
+return false
+}
+
+return true
+
+}
+
+
+function readFile(file){
+return new Promise(resolve=>{
+const reader=new FileReader()
+reader.onload=e=>resolve(JSON.parse(e.target.result))
+reader.readAsText(file)
+})
+}
+
+
+async function processFiles(){
+
+const followingFile=document.getElementById("followingFile").files[0]
+const followersFile=document.getElementById("followersFile").files[0]
+
+if(!followingFile || !followersFile){
+alert("Upload both JSON files")
+return
+}
+
+if(!validateJSON(followingFile) || !validateJSON(followersFile)){
+return
+}
+
+const followingData=await readFile(followingFile)
+const followersData=await readFile(followersFile)
+
+const following=[]
+const followersSet=new Set()
+
+for(const item of followingData.relationships_following){
+
+const username=item.title
+const href=item.string_list_data[0].href
+
+following.push({
+username,
+href
+})
+
+}
+
+for(const item of followersData){
+for(const entry of item.string_list_data){
+followersSet.add(entry.value)
+}
+}
+
+results=following.filter(x=>!followersSet.has(x.username))
+
+document.getElementById("resultsSection").style.display="block"
+
+document.getElementById("countBadge").innerText =
+results.length + " users"
+
+currentPage=1
+renderTable()
+
+}
+
+
+function renderTable(){
+
+const tbody=document.querySelector("#resultTable tbody")
+tbody.innerHTML=""
+
+if(results.length===0){
+tbody.innerHTML=`<tr><td colspan="2" class="empty">No users found</td></tr>`
+return
+}
+
+const start=(currentPage-1)*rowsPerPage
+const pageData=results.slice(start,start+rowsPerPage)
+
+for(const row of pageData){
+
+const tr=document.createElement("tr")
+
+tr.innerHTML=`
+<td class="username">${row.username}</td>
+<td>
+<a class="profile-btn" href="${row.href}" target="_blank">
+Open Profile
+<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+<path d="M14 3h7v7"></path>
+<path d="M10 14L21 3"></path>
+<path d="M21 14v7h-7"></path>
+<path d="M3 10v11h11"></path>
+</svg>
+</a>
+</td>
+`
+
+tbody.appendChild(tr)
+
+}
+
+document.getElementById("pageInfo").innerText=
+"Page "+currentPage+" / "+Math.ceil(results.length/rowsPerPage)
+
+}
+
+
+function nextPage(){
+if(currentPage<Math.ceil(results.length/rowsPerPage)){
+currentPage++
+renderTable()
+}
+}
+
+
+function prevPage(){
+if(currentPage>1){
+currentPage--
+renderTable()
+}
+}
+
+</script>
+
+</body>
+</html>
